@@ -97,8 +97,8 @@ def run_robotouille(environment_name: str, agent_name: str, **kwargs: Dict[str, 
     if kwargs.get('max_steps'):
         max_steps = kwargs.get('max_steps')
     elif kwargs.get('max_steps_multiplier'):
-        agent = NAME_TO_AGENT['bfs'](None)
-        optimal_plan = agent.propose_actions(obs, env)
+        bfs_agent = NAME_TO_AGENT['bfs'](None)
+        optimal_plan = bfs_agent.propose_actions(obs, env)
         max_steps = math.ceil(len(optimal_plan) * kwargs.get('max_steps_multiplier'))
     else:
         assert False, "Must provide either max_steps or max_steps_multiplier in kwargs"

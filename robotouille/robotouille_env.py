@@ -17,10 +17,10 @@ def _parse_renderer_layout(environment_json):
         layout (list): A 2D list of station names representing where stations are in the environment.
         tiles (dictionary): A dictionary storing abstract tilings
     """
-    # Update environment names with unique versions
+    
     width, height = environment_json["width"], environment_json["height"]
     layout = [[None for _ in range(width)] for _ in range(height)]
-    _, updated_environment_json = builder.build_objects(environment_json)
+    _, updated_environment_json = builder.build_objects(environment_json)  # Update environment names with unique versions
     stations = updated_environment_json["stations"]
     for station in stations:
         x, y = station["x"], height - station["y"] - 1 # Origin is in the bottom left corner
