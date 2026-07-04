@@ -1,3 +1,4 @@
+import logging
 import math
 import pygame
 from omegaconf import DictConfig
@@ -6,8 +7,11 @@ import random
 
 from agents import NAME_TO_AGENT
 
+from utils.mock_vlm_client import MockVLMClient
 from utils.video_recorder import record_video
 from robotouille.robotouille_env import create_robotouille_env
+
+logger = logging.getLogger(__name__)
 
 # Deprecated - Use run_robotouille instead
 def simulator(environment_name: str, seed: int=42, noisy_randomization: bool=False):
@@ -91,6 +95,11 @@ def run_robotouille(environment_name: str, agent_name: str, **kwargs: Dict[str, 
     render_mode = kwargs.get('render_mode', 'human')
     record = kwargs.get('record', False)
 
+    use_vlm_observation = kwargs.get('use_vlm_observation', False)
+    vlm_client = MockVLMClient() if use_vlm_observation else None
+    if use_vlm_observation:
+        logger.info("VLM observation summary: ENABLED (mock)")
+
     obs, info = env.reset()
     done = False
     steps = 0
@@ -111,8 +120,14 @@ def run_robotouille(environment_name: str, agent_name: str, **kwargs: Dict[str, 
             imgs.append(img)
         
         if len(queued_actions) == 0:
+            agent_obs = obs
+            if vlm_client is not None:
+                _, str_valid_actions = env.current_state.get_valid_actions_and_str()
+                vlm_summary = vlm_client.summarize(img, obs, str_valid_actions)
+                agent_obs = f"{obs}\n\n{vlm_summary}"
+                logger.info("Appended mock VLM summary to observation before agent.propose_actions")
             # Retrieve action(s) from agent output
-            proposed_actions = agent.propose_actions(obs, env)
+            proposed_actions = agent.propose_actions(agent_obs, env)
             if len(proposed_actions) == 0:
                 # Reprompt agent for action(s)
                 continue

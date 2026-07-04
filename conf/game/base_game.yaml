@@ -8,6 +8,8 @@ render_mode: "human"                                      # The mode to render t
 
 stochastic: false                                         # Whether to enable stochasticity in the environment
 
+use_vlm_observation: false                                # Whether to append a mock VLM visual summary to the text observation before querying the agent
+
 record: false                                             # Whether to record the environment. If true, the video will be saved to the path specified in video_path
 fourcc_str: 'avc1'                                        # The fourcc string to use for the video codec. Defaults to mp4 w/ H.264 codec.
 video_fps: 60                                             # The frames per second to record the video at
