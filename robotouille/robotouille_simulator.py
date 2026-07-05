@@ -1,5 +1,6 @@
 import logging
 import math
+import os
 import pygame
 from omegaconf import DictConfig
 from typing import Dict, Any
@@ -9,6 +10,7 @@ from agents import NAME_TO_AGENT
 
 from utils.mock_vlm_client import MockVLMClient
 from utils.video_recorder import record_video
+from utils.vlm_frame_saver import save_vlm_frame
 from robotouille.robotouille_env import create_robotouille_env
 
 logger = logging.getLogger(__name__)
@@ -100,6 +102,9 @@ def run_robotouille(environment_name: str, agent_name: str, **kwargs: Dict[str, 
     if use_vlm_observation:
         logger.info("VLM observation summary: ENABLED (mock)")
 
+    save_vlm_frames = kwargs.get('save_vlm_frames', False)
+    vlm_frames_dir = kwargs.get('vlm_frames_dir') or os.path.join('outputs', 'vlm_frames')
+
     obs, info = env.reset()
     done = False
     steps = 0
@@ -123,6 +128,12 @@ def run_robotouille(environment_name: str, agent_name: str, **kwargs: Dict[str, 
         if len(queued_actions) == 0:
             agent_obs = obs
             if vlm_client is not None:
+                if save_vlm_frames:
+                    saved_path = save_vlm_frame(img, vlm_frames_dir, environment_name, seed, steps)
+                    if saved_path is not None:
+                        logger.info(f"Saved VLM debug frame to {saved_path}")
+                    else:
+                        logger.warning("VLM debug frame was not saved")
                 _, str_valid_actions = env.current_state.get_valid_actions_and_str()
                 vlm_summary = vlm_client.summarize(img, obs, str_valid_actions)
                 agent_obs = f"{obs}\n\n{vlm_summary}"
